@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2000 coffee &amp; matcha · Bán nước</title>
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f6f3ec;color:#1c2a1e;overscroll-behavior:none}
+header{background:#14532d;color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px}
+#syncStatus{font-size:12.5px;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;white-space:nowrap}
+#syncStatus.wait{background:#b45309}
+#dateBtn{margin-top:10px;background:none;border:none;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:6px 2px;display:flex;align-items:center;gap:6px;cursor:pointer}
+#dateBtn .chev{font-size:22px;line-height:1;font-weight:800;color:#fff;transform:translateY(-1px)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.sumcard{background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px}
+.sumcard .lab{font-size:12.5px;opacity:.9}
+.sumcard .val{font-size:20px;font-weight:800;margin-top:2px}
+.sumcard .sub{font-size:12.5px;opacity:.9;margin-top:1px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 96px}
+h2.group{font-size:14px;letter-spacing:1.6px;color:#14532d;margin:20px 2px 10px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border:1px solid #e7e0d2;border-radius:18px;padding:12px 10px 11px;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(60,50,20,.06)}
+.card:active{transform:scale(.985)}
+.card .cup{height:104px;display:flex;align-items:flex-end;justify-content:center}
+.card .name{font-weight:700;font-size:15.5px;margin-top:6px;line-height:1.25;min-height:38px;display:flex;align-items:center;justify-content:center}
+.card .meta{font-size:13px;color:#5b6b5d;margin-top:2px}
+.card .sold{margin-top:7px;display:inline-block;background:#e8f5e9;color:#14532d;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;min-height:22px}
+.card .sold.zero{background:#f1ede2;color:#8a927f;font-weight:600}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e7e0d2;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:none;font:inherit;font-size:15px;font-weight:700;padding:14px 0;color:#7a877a;cursor:pointer}
+nav.tabs button.on{color:#14532d;box-shadow:inset 0 3px 0 #14532d}
+.sheetwrap{position:fixed;inset:0;background:rgba(20,30,20,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheetwrap.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet .close{float:right;background:#f1ede2;border:none;width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer;color:#445}
+.sheet h3{margin:2px 0 4px;font-size:19px}
+.sheet .sub{color:#5b6b5d;font-size:14px}
+.pickcup{text-align:center;margin:8px 0 2px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:26px;margin:14px 0 6px}
+.stepper button{width:64px;height:64px;border-radius:50%;border:none;font-size:34px;font-weight:800;cursor:pointer;background:#e8f5e9;color:#14532d;line-height:1}
+.stepper button:active{background:#cde8d2}
+.stepper .qty{font-size:40px;font-weight:800;min-width:74px;text-align:center}
+.qtylab{text-align:center;color:#5b6b5d;font-size:14px}
+.totalrow{text-align:center;font-size:17px;margin:10px 0 14px}
+.totalrow b{font-size:21px}
+#saveBtn{width:100%;background:#16a34a;color:#fff;border:none;border-radius:16px;font:inherit;font-size:24px;font-weight:800;padding:16px 0;cursor:pointer}
+#saveBtn:disabled{background:#b9cdbd}
+.dateopt{display:block;width:100%;text-align:left;background:#f6f3ec;border:1px solid #e7e0d2;border-radius:14px;font:inherit;font-size:16.5px;font-weight:700;padding:15px 16px;margin:10px 0;cursor:pointer;color:#1c2a1e}
+.dateopt.on{border-color:#14532d;background:#e8f5e9}
+input[type=date]{width:100%;font:inherit;font-size:17px;padding:13px;border:1px solid #cfd8cc;border-radius:14px;margin:6px 0 4px;background:#fff}
+.filters{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.filters button{border:1px solid #cfd8cc;background:#fff;border-radius:999px;font:inherit;font-size:14px;font-weight:700;padding:8px 15px;cursor:pointer;color:#44584a}
+.filters button.on{background:#14532d;color:#fff;border-color:#14532d}
+.row{background:#fff;border:1px solid #e7e0d2;border-radius:14px;padding:11px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.row .rn{font-weight:700;font-size:15.5px}
+.row .rm{font-size:13px;color:#5b6b5d;margin-top:2px}
+.row .rt{font-weight:800;font-size:16px;white-space:nowrap}
+.row .pend{color:#b45309;font-size:12px;font-weight:700}
+.totbox{background:#fff;border:1px solid #e7e0d2;border-radius:16px;padding:13px 16px;margin:14px 0}
+.totbox h4{margin:0 0 8px;font-size:15px;color:#14532d}
+.totline{display:flex;justify-content:space-between;font-size:14.5px;padding:4px 0;color:#33463a}
+.empty{text-align:center;color:#8a927f;padding:26px 10px;font-size:15px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>2000 coffee &amp; matcha</h1>
+    <span id="syncStatus">Đang mở sổ…</span>
+  </div>
+  <button id="dateBtn" type="button"><span id="dateLab">Hôm nay</span><span class="chev">˅</span></button>
+  <div class="summary">
+    <div class="sumcard"><div class="lab" id="dayLab">Hôm nay</div><div class="val" id="dayTotal">0 ₫</div><div class="sub" id="dayQty">0 ly</div></div>
+    <div class="sumcard"><div class="lab" id="monthLab">Tháng này</div><div class="val" id="monthTotal">0 ₫</div><div class="sub" id="monthQty">0 ly</div></div>
+  </div>
+</header>
+
+<main>
+  <section id="viewSell"></section>
+  <section id="viewHistory" class="hidden">
+    <div class="filters" id="histFilters">
+      <button type="button" data-f="day" class="on">Ngày đang chọn</button>
+      <button type="button" data-f="month">Tháng này</button>
+      <button type="button" data-f="all">Tất cả</button>
+    </div>
+    <div id="histTotals"></div>
+    <div id="histList"></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button type="button" id="tabSell" class="on">Bán hàng</button>
+  <button type="button" id="tabHist">Lịch sử</button>
+</nav>
+
+<div class="sheetwrap" id="sheetWrap">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const CFG = window.BAN_NUOC_CONFIG || {};
+const PRODUCTS = [
+ {id:"ca-phe-den",name:"Cà phê đen",category:"COFFEE",size:"500ml",price:12000,c1:"#3b2416",c2:"#5a3a22",foam:"#8a6748"},
+ {id:"ca-phe-sua",name:"Cà phê sữa",category:"COFFEE",size:"700ml",price:18000,c1:"#6b4226",c2:"#a9744f",foam:"#e8d3b5"},
+ {id:"bac-xiu",name:"Bạc xỉu",category:"COFFEE",size:"700ml",price:18000,c1:"#a9744f",c2:"#e6cfae",foam:"#f7ecd9"},
+ {id:"ca-phe-muoi",name:"Cà phê muối",category:"COFFEE",size:"700ml",price:20000,c1:"#5a3a22",c2:"#8a5a36",foam:"#fff6e8"},
+ {id:"matcha-latte",name:"Matcha latte",category:"MATCHA",size:"700ml",price:20000,c1:"#5d8a3c",c2:"#a8c686",foam:"#f2f7e4"},
+ {id:"matcha-latte-muoi",name:"Matcha latte muối",category:"MATCHA",size:"700ml",price:23000,c1:"#4e7a33",c2:"#9cbf7a",foam:"#fff8ec"},
+ {id:"latte-viet-quat",name:"Latte việt quất",category:"MATCHA",size:"700ml",price:23000,c1:"#6d5ba8",c2:"#b3a6dd",foam:"#f1edfb"},
+ {id:"cacao-sua",name:"Cacao sữa",category:"CACAO",size:"700ml",price:18000,c1:"#4a2c1a",c2:"#7d4f30",foam:"#e9d8c3"},
+ {id:"cacao-latte",name:"Cacao latte",category:"CACAO",size:"700ml",price:20000,c1:"#5d3a22",c2:"#96683f",foam:"#f4e8d8"},
+ {id:"cacao-latte-muoi",name:"Cacao latte muối",category:"CACAO",size:"700ml",price:23000,c1:"#54331e",c2:"#8a5a36",foam:"#fff6e8"},
+ {id:"tra-dau-tam",name:"Trà dâu tằm",category:"TRÀ",size:"700ml",price:15000,c1:"#7e1f3d",c2:"#c14b6e",foam:"#f9e3ea"},
+ {id:"tra-tac",name:"Trà tắc",category:"TRÀ",size:"700ml",price:10000,c1:"#d99a26",c2:"#f2c14e",foam:"#fdf3d8"},
+ {id:"tra-tac-nha-dam",name:"Trà tắc nha đam",category:"TRÀ",size:"700ml",price:15000,c1:"#c98f2b",c2:"#eec25e",foam:"#eef6df"}
+];
+const GROUPS = ["COFFEE","MATCHA","CACAO","TRÀ"];
+const LS_SALES="bn2000_sales_v1", LS_QUEUE="bn2000_queue_v1";
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString("vi-VN")+" ₫";
+function vnNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Ho_Chi_Minh"}));}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayStr(){return dstr(vnNow());}
+function shiftDay(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dstr(d);}
+function dispDate(s){const[a,b,c]=s.split("-");return c+"/"+b+"/"+a;}
+function saleDateVN(iso){return dstr(new Date(new Date(iso).toLocaleString("en-US",{timeZone:"Asia/Ho_Chi_Minh"})));}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&0x3|0x8)).toString(16);});}
+
+let selDate = todayStr();
+let sales = [];
+let queue = [];
+let histFilter = "day";
+try{ sales = JSON.parse(localStorage.getItem(LS_SALES)||"[]"); }catch(e){ sales=[]; }
+try{ queue = JSON.parse(localStorage.getItem(LS_QUEUE)||"[]"); }catch(e){ queue=[]; }
+function persist(){ try{localStorage.setItem(LS_SALES,JSON.stringify(sales));localStorage.setItem(LS_QUEUE,JSON.stringify(queue));}catch(e){} }
+
+function cupSVG(p,h){
+  h=h||104; const w=Math.round(h*0.62); const gid="g"+p.id;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 62 104" aria-hidden="true">
+  <defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="${p.c1}"/><stop offset="1" stop-color="${p.c2}"/></linearGradient></defs>
+  <path d="M14 14 L48 14 L44.5 96 Q44 100 40 100 L22 100 Q18 100 17.5 96 Z" fill="url(#${gid})"/>
+  <path d="M15.2 30 L46.8 30 L46.1 42 L15.9 42 Z" fill="${p.foam}" opacity="0.95"/>
+  <rect x="20" y="52" width="9" height="9" rx="2.5" fill="#ffffff" opacity="0.35" transform="rotate(12 24 56)"/>
+  <rect x="33" y="66" width="10" height="10" rx="2.5" fill="#ffffff" opacity="0.3" transform="rotate(-10 38 71)"/>
+  <rect x="24" y="80" width="8" height="8" rx="2" fill="#ffffff" opacity="0.28" transform="rotate(8 28 84)"/>
+  <path d="M14 14 L48 14 L44.5 96 Q44 100 40 100 L22 100 Q18 100 17.5 96 Z" fill="none" stroke="#c9d4c9" stroke-width="1.6"/>
+  <path d="M12 14 L50 14 L47.5 6 Q47 3 44 3 L18 3 Q15 3 14.5 6 Z" fill="#eef3ee" stroke="#c9d4c9" stroke-width="1.4"/>
+  <text x="31" y="66" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" opacity="0.92" transform="rotate(-90 31 58)">2000</text>
+  <text x="31" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.6" font-weight="700" fill="#ffffff" opacity="0.9">COFFEE &amp; MORE</text>
+  </svg>`;
+}
+
+function daySales(s){return sales.filter(x=>saleDateVN(x.sold_at)===s);}
+function monthSales(s){const m=s.slice(0,7);return sales.filter(x=>saleDateVN(x.sold_at).slice(0,7)===m);}
+function totals(list){return{money:list.reduce((a,x)=>a+x.line_total,0),qty:list.reduce((a,x)=>a+x.quantity,0)};}
+
+function render(){
+  const isToday=selDate===todayStr(), isY=selDate===shiftDay(todayStr(),-1);
+  $("#dateLab").textContent=(isToday?"Hôm nay":isY?"Hôm qua":dispDate(selDate))+" · "+dispDate(selDate);
+  $("#dayLab").textContent=isToday?"Hôm nay":isY?"Hôm qua":"Ngày "+dispDate(selDate);
+  const d=totals(daySales(selDate)), m=totals(monthSales(selDate));
+  $("#dayTotal").textContent=fmt(d.money); $("#dayQty").textContent=d.qty+" ly";
+  $("#monthLab").textContent="Tháng "+selDate.slice(5,7)+"/"+selDate.slice(0,4);
+  $("#monthTotal").textContent=fmt(m.money); $("#monthQty").textContent=m.qty+" ly";
+  const soldBy={}; daySales(selDate).forEach(x=>soldBy[x.product_id]=(soldBy[x.product_id]||0)+x.quantity);
+  $("#viewSell").innerHTML=GROUPS.map(g=>
+    `<h2 class="group">${g}</h2><div class="grid">`+
+    PRODUCTS.filter(p=>p.category===g).map(p=>`
+      <div class="card" data-pid="${p.id}">
+        <div class="cup">${cupSVG(p)}</div>
+        <div class="name">${p.name}</div>
+        <div class="meta">${p.size} · ${fmt(p.price)}</div>
+        <span class="sold ${soldBy[p.id]?"":"zero"}">${soldBy[p.id]?("Đã bán "+soldBy[p.id]+" ly"):"0 ly"}</span>
+      </div>`).join("")+"</div>").join("");
+  document.querySelectorAll(".card").forEach(c=>c.onclick=()=>openPicker(c.dataset.pid));
+  renderHistory(); renderStatus();
+}
+function renderHistory(){
+  const list=(histFilter==="day"?daySales(selDate):histFilter==="month"?monthSales(selDate):sales.slice())
+    .slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at));
+  const t=totals(list);
+  const byGroup={},byProd={};
+  list.forEach(x=>{byGroup[x.category]=byGroup[x.category]||{q:0,m:0};byGroup[x.category].q+=x.quantity;byGroup[x.category].m+=x.line_total;
+                   byProd[x.product_name]=byProd[x.product_name]||{q:0,m:0};byProd[x.product_name].q+=x.quantity;byProd[x.product_name].m+=x.line_total;});
+  $("#histTotals").innerHTML=`<div class="totbox"><h4>Tổng: ${fmt(t.money)} · ${t.qty} ly</h4>`+
+    GROUPS.filter(g=>byGroup[g]).map(g=>`<div class="totline"><span>${g}</span><span>${byGroup[g].q} ly · ${fmt(byGroup[g].m)}</span></div>`).join("")+
+    Object.keys(byProd).sort((a,b)=>byProd[b].m-byProd[a].m).map(n=>`<div class="totline"><span>${n}</span><span>${byProd[n].q} ly · ${fmt(byProd[n].m)}</span></div>`).join("")+"</div>";
+  $("#histList").innerHTML=list.length?list.map(x=>`
+    <div class="row" data-cid="${x.client_sale_id}">
+      <div><div class="rn">${x.product_name}</div>
+      <div class="rm">${dispDate(saleDateVN(x.sold_at))} · ${x.quantity} ly × ${fmt(x.unit_price)}${x.pending?' · <span class="pend">đang chờ đồng bộ</span>':""}</div></div>
+      <div class="rt">${fmt(x.line_total)}</div>
+    </div>`).join(""):`<div class="empty">Chưa có dòng bán nào.</div>`;
+  document.querySelectorAll("#histList .row").forEach(r=>r.onclick=()=>openEdit(r.dataset.cid));
+}
+function renderStatus(){
+  const el=$("#syncStatus"), n=queue.length;
+  if(n>0){el.textContent="Chờ đồng bộ: "+n;el.classList.add("wait");}
+  else if(!navigator.onLine){el.textContent="Không có mạng";el.classList.add("wait");}
+  else{el.textContent="Đã đồng bộ";el.classList.remove("wait");}
+}
+
+const wrap=$("#sheetWrap"), sheet=$("#sheet");
+function closeSheet(){wrap.classList.remove("open");sheet.innerHTML="";}
+window.closeSheet=closeSheet;
+wrap.addEventListener("click",e=>{if(e.target===wrap)closeSheet();});
+
+function openDateSheet(){
+  const t=todayStr(), y=shiftDay(t,-1);
+  sheet.innerHTML=`<button class="close" onclick="closeSheet()">✕</button>
+    <h3>Chọn ngày</h3>
+    <button class="dateopt ${selDate===y?"on":""}" id="dY">Hôm qua · ${dispDate(y)}</button>
+    <button class="dateopt ${selDate===t?"on":""}" id="dT">Hôm nay · ${dispDate(t)}</button>
+    <div class="sub" style="margin-top:12px">Ngày khác (chỉ ngày đã qua):</div>
+    <input type="date" id="dPick" max="${t}" value="${selDate}">
+    <button class="dateopt" id="dGo">Xem ngày đã chọn</button>`;
+  wrap.classList.add("open");
+  $("#dY").onclick=()=>{selDate=y;closeSheet();render();};
+  $("#dT").onclick=()=>{selDate=t;closeSheet();render();};
+  $("#dGo").onclick=()=>{const v=$("#dPick").value;if(v&&v<=t){selDate=v;closeSheet();render();}};
+}
+$("#dateBtn").onclick=openDateSheet;
+
+function stepperHTML(qty){return `<div class="stepper">
+  <button type="button" id="minus" aria-label="Giảm">−</button>
+  <div class="qty" id="qty">${qty}</div>
+  <button type="button" id="plus" aria-label="Tăng">+</button></div>
+  <div class="qtylab">ly</div>`;}
+
+function openPicker(pid){
+  const p=PRODUCTS.find(x=>x.id===pid); let qty=0;
+  sheet.innerHTML=`<button class="close" onclick="closeSheet()">✕</button>
+    <div class="pickcup">${cupSVG(p,128)}</div>
+    <h3 style="text-align:center">${p.name}</h3>
+    <div class="sub" style="text-align:center">${p.size} · ${fmt(p.price)}${selDate!==todayStr()?" · ghi cho ngày "+dispDate(selDate):""}</div>
+    ${stepperHTML(0)}
+    <div class="totalrow">Thành tiền: <b id="pickTotal">0 ₫</b></div>
+    <button id="saveBtn" disabled>0</button>`;
+  wrap.classList.add("open");
+  const upd=()=>{$("#qty").textContent=qty;$("#pickTotal").textContent=fmt(qty*p.price);
+    const b=$("#saveBtn");b.textContent=qty;b.disabled=qty===0;};
+  $("#plus").onclick=()=>{qty++;upd();};
+  $("#minus").onclick=()=>{if(qty>0)qty--;upd();};
+  $("#saveBtn").onclick=()=>{
+    if(qty<=0)return;
+    const now=vnNow();
+    const soldAt=selDate+"T"+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+":"+String(now.getSeconds()).padStart(2,"0")+"+07:00";
+    const row={client_sale_id:uuid(),product_id:p.id,product_name:p.name,category:p.category,
+      quantity:qty,unit_price:p.price,line_total:qty*p.price,sold_at:soldAt,pending:true};
+    sales.push(row); queue.push({op:"insert",row:strip(row)});
+    persist(); closeSheet(); render(); syncNow();
+  };
+  upd();
+}
+function openEdit(cid){
+  const x=sales.find(s=>s.client_sale_id===cid); if(!x)return;
+  const p=PRODUCTS.find(pp=>pp.id===x.product_id)||{name:x.product_name,size:"",price:x.unit_price,c1:"#888",c2:"#bbb",foam:"#eee",id:x.product_id};
+  let qty=x.quantity;
+  sheet.innerHTML=`<button class="close" onclick="closeSheet()">✕</button>
+    <div class="pickcup">${cupSVG(p,110)}</div>
+    <h3 style="text-align:center">${x.product_name}</h3>
+    <div class="sub" style="text-align:center">Ngày ${dispDate(saleDateVN(x.sold_at))} · ${fmt(x.unit_price)}/ly<br>Giảm về 0 để xóa dòng này.</div>
+    ${stepperHTML(qty)}
+    <div class="totalrow">Thành tiền: <b id="pickTotal"></b></div>
+    <button id="saveBtn"></button>`;
+  wrap.classList.add("open");
+  const upd=()=>{$("#qty").textContent=qty;$("#pickTotal").textContent=fmt(qty*x.unit_price);
+    $("#saveBtn").textContent=qty===0?"Xóa dòng này":("Lưu "+qty+" ly");};
+  $("#plus").onclick=()=>{qty++;upd();};
+  $("#minus").onclick=()=>{if(qty>0)qty--;upd();};
+  $("#saveBtn").onclick=()=>{
+    if(qty===0){
+      sales=sales.filter(s=>s.client_sale_id!==cid);
+      const qi=queue.findIndex(q=>q.row.client_sale_id===cid&&q.op==="insert");
+      if(qi>=0)queue.splice(qi,1); else queue.push({op:"delete",row:{client_sale_id:cid}});
+    }else{
+      x.quantity=qty;x.line_total=qty*x.unit_price;x.pending=true;
+      const qi=queue.findIndex(q=>q.row.client_sale_id===cid);
+      if(qi>=0&&queue[qi].op==="insert")queue[qi].row=strip(x);
+      else if(qi>=0)queue[qi]={op:"update",row:strip(x)};
+      else queue.push({op:"update",row:strip(x)});
+    }
+    persist();closeSheet();render();syncNow();
+  };
+  upd();
+}
+function strip(x){return{client_sale_id:x.client_sale_id,product_id:x.product_id,product_name:x.product_name,
+  category:x.category,quantity:x.quantity,unit_price:x.unit_price,line_total:x.line_total,sold_at:x.sold_at};}
+
+$("#tabSell").onclick=()=>{$("#viewSell").classList.remove("hidden");$("#viewHistory").classList.add("hidden");
+  $("#tabSell").classList.add("on");$("#tabHist").classList.remove("on");};
+$("#tabHist").onclick=()=>{$("#viewHistory").classList.remove("hidden");$("#viewSell").classList.add("hidden");
+  $("#tabHist").classList.add("on");$("#tabSell").classList.remove("on");renderHistory();};
+document.querySelectorAll("#histFilters button").forEach(b=>b.onclick=()=>{
+  histFilter=b.dataset.f;
+  document.querySelectorAll("#histFilters button").forEach(x=>x.classList.toggle("on",x===b));
+  renderHistory();});
+
+function api(path,opts){
+  const o=opts||{}; o.headers=Object.assign({"apikey":CFG.supabaseKey,"Authorization":"Bearer "+CFG.supabaseKey,"Content-Type":"application/json"},o.headers||{});
+  return fetch(CFG.supabaseUrl+"/rest/v1/"+path,o);
+}
+let syncing=false;
+async function syncNow(){
+  if(syncing||!CFG.supabaseUrl){renderStatus();return;}
+  if(!navigator.onLine){renderStatus();return;}
+  syncing=true;
+  try{
+    while(queue.length){
+      const job=queue[0]; let res;
+      if(job.op==="insert"){
+        res=await api("sales?on_conflict=client_sale_id",{method:"POST",
+          headers:{"Prefer":"resolution=ignore-duplicates,return=minimal"},
+          body:JSON.stringify(job.row)});
+      }else if(job.op==="update"){
+        res=await api("sales?client_sale_id=eq."+job.row.client_sale_id,{method:"PATCH",
+          headers:{"Prefer":"return=minimal"},
+          body:JSON.stringify({quantity:job.row.quantity,line_total:job.row.line_total})});
+      }else{
+        res=await api("sales?client_sale_id=eq."+job.row.client_sale_id,{method:"DELETE",
+          headers:{"Prefer":"return=minimal"}});
+      }
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      queue.shift();
+      const s=sales.find(x=>x.client_sale_id===job.row.client_sale_id);
+      if(s&&!queue.some(q=>q.row.client_sale_id===s.client_sale_id))s.pending=false;
+      persist();
+    }
+    await pull();
+  }catch(e){}
+  syncing=false; render();
+}
+async function pull(){
+  const res=await api("sales?select=*&order=sold_at.desc&limit=5000");
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const rows=await res.json();
+  const pendingIds=new Set(queue.map(q=>q.row.client_sale_id));
+  const localPending=sales.filter(s=>pendingIds.has(s.client_sale_id));
+  sales=rows.map(r=>({client_sale_id:r.client_sale_id,product_id:r.product_id,product_name:r.product_name,
+    category:r.category,quantity:r.quantity,unit_price:r.unit_price,line_total:r.line_total,
+    sold_at:r.sold_at,pending:false}));
+  localPending.forEach(lp=>{if(!sales.some(s=>s.client_sale_id===lp.client_sale_id))sales.push(lp);});
+  persist();
+}
+window.addEventListener("online",syncNow);
+window.addEventListener("offline",renderStatus);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow();});
+setInterval(syncNow,60000);
+
+render();
+syncNow();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
